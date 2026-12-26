@@ -212,15 +212,7 @@ All 1,600 API requests completed without HTTP errors. Mean response time was 1 m
 
 Both endpoints returned without HTTP errors in the reported successful runs. The tests lasted approximately five seconds per run and were performed on a local machine. They do not measure browser rendering, map interactions, sustained server capacity or database performance with large datasets. The API test covers a read-only query of five event categories.
 
-## 8. Related Research
-
-Three studies were considered when identifying possible improvements to the application.
-
-- Tavra et al. (2024) examine the quality of volunteered geographic information in disaster management. Although this project deals with everyday urban conditions rather than disasters, the same concern about the quality of user-submitted spatial data applies. This was relevant to the decision to restrict the reporting distance.
-- Matthews et al. (2022) examine public-space maintenance reports collected through FixMyStreet. Their study shows that the distribution of citizen reports depends on factors such as neighbourhood characteristics and participation. A lack of reports in part of Ankara should therefore not be interpreted as proof that no problems exist there.
-- Kako et al. (2024) combine smartphone-based litter reporting with automated image analysis. Their method is relevant to the waste-related report categories and provides an example of how photograph classification could be added to the application in the future.
-
-## 9. Limitations and Possible Improvements
+## 8. Limitations and Possible Improvements
 
 | Limitation | Possible improvement |
 | --- | --- |
@@ -230,7 +222,7 @@ Three studies were considered when identifying possible improvements to the appl
 | Browser-based positioning can have limited accuracy, particularly on desktop computers. | Test the location restriction with more accurate mobile positioning and account for reported location uncertainty. |
 | Users cannot generally add new photographs to reports created by other ordinary users. | Allow nearby users to attach updated photographs to existing reports while keeping the original report and its history. |
 
-## 10. References
+## 9. References
 
 1. Tavra, M., Lisec, A., Galešić Divić, M. & Cetl, V. (2024). Unpacking the role of volunteered geographic information in disaster management: focus on data quality. *Geomatics, Natural Hazards and Risk*, 15(1), 2300825. [https://doi.org/10.1080/19475705.2023.2300825](https://www.tandfonline.com/doi/full/10.1080/19475705.2023.2300825)
 

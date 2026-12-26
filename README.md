@@ -101,6 +101,8 @@ The language selector was updated to provide Turkish (TR) and English (EN) optio
 | Docker and Docker Compose | Local application deployment |
 | Git and GitHub | Version control and project repository |
 | Apache JMeter | HTTP load testing |
+| Node.js test runner | Unit and integration tests |
+| GitHub Actions | Automated unit testing |
 
 ## 6. Running the Application with Docker
 
@@ -212,7 +214,59 @@ All 1,600 API requests completed without HTTP errors. Mean response time was 1 m
 
 Both endpoints returned without HTTP errors in the reported successful runs. The tests lasted approximately five seconds per run and were performed on a local machine. They do not measure browser rendering, map interactions, sustained server capacity or database performance with large datasets. The API test covers a read-only query of five event categories.
 
-## 8. Limitations and Possible Improvements
+## 8. Automated Testing and GitHub Actions
+
+### 8.1. Unit Tests
+
+Node.js's built-in test runner was used to test the server-side functions without starting Docker or connecting to PostgreSQL. The functions used by the application were separated into `report-utils.js`. The tests are stored in `unit-tests/report-utils.cjs`.
+
+```bash
+npm test
+```
+
+| Test group | Tests | Passed | Failed |
+| --- | ---: | ---: | ---: |
+| Report location validation | 7 | 7 | 0 |
+| Contribution distance | 2 | 2 | 0 |
+| Spatial boundary query | 5 | 5 | 0 |
+| Public event types API | 2 | 2 | 0 |
+| Personal CSV export | 5 | 5 | 0 |
+| Total | 21 | 21 | 0 |
+
+The local test run on 26 December 2026 passed all 21 tests in 51.78 ms. Database responses were simulated in the unit tests. They check how the application handles query results and errors but do not validate the actual Ankara boundary geometry in PostGIS. The existing behaviour of allowing a point when a boundary query fails was retained.
+
+![Local unit test results](images/ss/unit-test-results.webp)
+
+### 8.2. Integration Tests
+
+The application was rebuilt in Docker before running two HTTP integration tests against `http://localhost:3000`.
+
+```bash
+npm run test:integration
+```
+
+| Test | Result |
+| --- | --- |
+| Homepage returns HTTP 200 and the expected HTML resources | Passed |
+| Public event types API returns the five Ankara report categories | Passed |
+
+The initial homepage test expected the application name in the raw HTML. This assertion failed because the initial page title is set to Loading… and is updated after JavaScript runs. The test was changed to check the expected stylesheet references instead. Both tests passed on the next run in 104.77 ms.
+
+![Local integration test results](images/ss/integration-test-results.webp)
+
+### 8.3. GitHub Actions
+
+A workflow named `DiDE Unit Tests` was added to `.github/workflows/unit-tests.yml`. It runs `npm test` on an Ubuntu runner with Node.js 24 when code is pushed or a pull request is opened or updated.
+
+The first workflow run on the `2220674028-ankara-dide` branch completed successfully. All 21 unit tests passed on GitHub with no failures. The test command took approximately 62.98 ms according to the Node.js test log. The complete test job took 8 seconds.
+
+![GitHub Actions workflow result](images/ss/github-actions-workflow.webp)
+
+![GitHub Actions unit test log](images/ss/github-actions-unit-tests.webp)
+
+The workflow runs unit tests without a database. The integration tests still require the application and PostgreSQL to be running and were executed locally.
+
+## 9. Limitations and Possible Improvements
 
 | Limitation | Possible improvement |
 | --- | --- |
@@ -222,7 +276,7 @@ Both endpoints returned without HTTP errors in the reported successful runs. The
 | Browser-based positioning can have limited accuracy, particularly on desktop computers. | Test the location restriction with more accurate mobile positioning and account for reported location uncertainty. |
 | Users cannot generally add new photographs to reports created by other ordinary users. | Allow nearby users to attach updated photographs to existing reports while keeping the original report and its history. |
 
-## 9. References
+## 10. References
 
 1. Tavra, M., Lisec, A., Galešić Divić, M. & Cetl, V. (2024). Unpacking the role of volunteered geographic information in disaster management: focus on data quality. *Geomatics, Natural Hazards and Risk*, 15(1), 2300825. [https://doi.org/10.1080/19475705.2023.2300825](https://www.tandfonline.com/doi/full/10.1080/19475705.2023.2300825)
 

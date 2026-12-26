@@ -100,6 +100,7 @@ The language selector was updated to provide Turkish (TR) and English (EN) optio
 | Open-Meteo API | Current weather information and weather layer |
 | Docker and Docker Compose | Local application deployment |
 | Git and GitHub | Version control and project repository |
+| Apache JMeter | HTTP load testing |
 
 ## 6. Running the Application with Docker
 
@@ -121,7 +122,97 @@ To stop the containers:
 docker compose -f docker-compose.local.yml down
 ```
 
-## 7. Related Research
+## 7. Performance Testing with JMeter
+
+Apache JMeter 5.6.3 was used on 26 December 2026 to test the application running locally in Docker. Two HTTP GET requests were tested: the homepage (`/`) and the public event types API (`/api/public/event_types`). Each test group had a ramp-up period of 5 seconds and 10 iterations per virtual user.
+
+| Virtual users | Ramp-up (s) | Iterations per user | Requests per group |
+| --- | ---: | ---: | ---: |
+| 10 | 5 | 10 | 100 |
+| 50 | 5 | 10 | 500 |
+| 100 | 5 | 10 | 1000 |
+
+### 7.1. Homepage Test
+
+The homepage was requested at `http://localhost:3000/`. The first 50-user attempt failed because the sampler used HTTPS against an HTTP server. After correcting the protocol and clearing the previous results, all requests in the reports below were successful.
+
+| Metric | 10 users | 50 users | 100 users |
+| --- | ---: | ---: | ---: |
+| Samples | 100 | 500 | 1000 |
+| Average response time (ms) | 3 | 2 | 2 |
+| Minimum (ms) | 1 | 1 | 1 |
+| Maximum (ms) | 45 | 13 | 35 |
+| Median (ms) | 3 | 2 | 2 |
+| 90th percentile (ms) | 5 | 5 | 4 |
+| 95th percentile (ms) | 7 | 6 | 5 |
+| 99th percentile (ms) | 11 | 7 | 7 |
+| Standard deviation (ms) | 4.49 | 1.48 | 1.68 |
+| Throughput (requests/s) | 22.4 | 101.5 | 200.9 |
+| Error rate (%) | 0.00 | 0.00 | 0.00 |
+
+The mean response time remained between 2 and 3 ms. The 50-user and 100-user reports were recorded while other thread groups may also have been running, so these two results should be treated as group-specific observations rather than isolated load tests.
+
+#### 10 users
+
+![Homepage summary report, 10 users](images/ss/jmeter-homepage-10-summary.webp)
+
+![Homepage aggregate report, 10 users](images/ss/jmeter-homepage-10-aggregate.webp)
+
+#### 50 users
+
+![Homepage summary report, 50 users](images/ss/jmeter-homepage-50-summary.webp)
+
+![Homepage aggregate report, 50 users](images/ss/jmeter-homepage-50-aggregate.webp)
+
+#### 100 users
+
+![Homepage summary report, 100 users](images/ss/jmeter-homepage-100-summary.webp)
+
+![Homepage aggregate report, 100 users](images/ss/jmeter-homepage-100-aggregate.webp)
+
+### 7.2. Event Types API Test
+
+The second test used `http://localhost:3000/api/public/event_types`. This endpoint queries the active public event categories in PostgreSQL and returns them as JSON. A browser check confirmed that the response contained the five Ankara report categories before testing. A single thread group was used for each run.
+
+| Metric | 10 users | 50 users | 100 users |
+| --- | ---: | ---: | ---: |
+| Samples | 100 | 500 | 1000 |
+| Average response time (ms) | 2 | 1 | 1 |
+| Minimum (ms) | 1 | 0 | 0 |
+| Maximum (ms) | 9 | 20 | 14 |
+| Median (ms) | 2 | 1 | 1 |
+| 90th percentile (ms) | 3 | 3 | 3 |
+| 95th percentile (ms) | 6 | 6 | 4 |
+| 99th percentile (ms) | 8 | 7 | 5 |
+| Standard deviation (ms) | 1.60 | 1.63 | 1.17 |
+| Throughput (requests/s) | 22.1 | 101.6 | 201.0 |
+| Error rate (%) | 0.00 | 0.00 | 0.00 |
+
+All 1,600 API requests completed without HTTP errors. Mean response time was 1 ms in both the 50-user and 100-user runs. The 0 ms minimum values reflect the millisecond resolution of the measurement.
+
+#### 10 users
+
+![API summary report, 10 users](images/ss/jmeter-api-10-summary.webp)
+
+![API aggregate report, 10 users](images/ss/jmeter-api-10-aggregate.webp)
+
+#### 50 users
+
+![API summary report, 50 users](images/ss/jmeter-api-50-summary.webp)
+
+![API aggregate report, 50 users](images/ss/jmeter-api-50-aggregate.webp)
+
+#### 100 users
+
+![API summary report, 100 users](images/ss/jmeter-api-100-summary.webp)
+
+![API aggregate report, 100 users](images/ss/jmeter-api-100-aggregate.webp)
+
+### 7.3. Test Scope
+
+Both endpoints returned without HTTP errors in the reported successful runs. The tests lasted approximately five seconds per run and were performed on a local machine. They do not measure browser rendering, map interactions, sustained server capacity or database performance with large datasets. The API test covers a read-only query of five event categories.
+
+## 8. Related Research
 
 Three studies were considered when identifying possible improvements to the application.
 
@@ -129,7 +220,7 @@ Three studies were considered when identifying possible improvements to the appl
 - Matthews et al. (2022) examine public-space maintenance reports collected through FixMyStreet. Their study shows that the distribution of citizen reports depends on factors such as neighbourhood characteristics and participation. A lack of reports in part of Ankara should therefore not be interpreted as proof that no problems exist there.
 - Kako et al. (2024) combine smartphone-based litter reporting with automated image analysis. Their method is relevant to the waste-related report categories and provides an example of how photograph classification could be added to the application in the future.
 
-## 8. Limitations and Possible Improvements
+## 9. Limitations and Possible Improvements
 
 | Limitation | Possible improvement |
 | --- | --- |
@@ -139,7 +230,7 @@ Three studies were considered when identifying possible improvements to the appl
 | Browser-based positioning can have limited accuracy, particularly on desktop computers. | Test the location restriction with more accurate mobile positioning and account for reported location uncertainty. |
 | Users cannot generally add new photographs to reports created by other ordinary users. | Allow nearby users to attach updated photographs to existing reports while keeping the original report and its history. |
 
-## 9. References
+## 10. References
 
 1. Tavra, M., Lisec, A., Galešić Divić, M. & Cetl, V. (2024). Unpacking the role of volunteered geographic information in disaster management: focus on data quality. *Geomatics, Natural Hazards and Risk*, 15(1), 2300825. [https://doi.org/10.1080/19475705.2023.2300825](https://www.tandfonline.com/doi/full/10.1080/19475705.2023.2300825)
 
